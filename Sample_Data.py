@@ -1,10 +1,4 @@
-# Sample data for testing the GUI.
-# Fills the 9 tables from Create_Tables.py in public_transportation.db.
-# Run Create_Tables.py first, then run this file once: python Sample_Data.py
-#
-# Every row has a fixed ID and uses INSERT OR IGNORE, so running this
-# file again skips rows that are already there instead of making duplicates.
-# Times are stored as "HH:MM" text.
+# This file fills the database with sample data for testing
 
 import sqlite3
 import os

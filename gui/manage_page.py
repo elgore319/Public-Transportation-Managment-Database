@@ -1,9 +1,9 @@
-# Ticket, route and stop page. Needs the GUI-Integration db_functions.py.
+# This file is the page for adding, editing and deleting records in each table
 import tkinter
 import sqlite3
 from tkinter import messagebox
 from tkinter.ttk import *
-import db_functions as db
+import search_functions as db
 import Insert_Data as ins
 import Update_Data as upd
 import Delete_Data as dele

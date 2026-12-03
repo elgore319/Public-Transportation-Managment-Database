@@ -1,8 +1,9 @@
+# This file is the search page where riders look up tickets, routes and stops
 import tkinter
 import sqlite3
 from tkinter import messagebox
 from tkinter.ttk import *
-import db_functions as db
+import search_functions as db
 
 
 def open_search(parent=None):

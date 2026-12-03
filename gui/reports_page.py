@@ -1,8 +1,9 @@
+# This file is the reports page, like late buses, busiest stops and the route finder
 import tkinter
 import sqlite3
 from tkinter import messagebox
 from tkinter.ttk import *
-import db_functions as db
+import search_functions as db
 
 MINUTES = "(strftime('%s', '2000-01-01 ' || {0}) - strftime('%s', '2000-01-01 ' || {1})) / 60"
 

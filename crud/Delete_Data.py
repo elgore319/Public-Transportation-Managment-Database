@@ -1,6 +1,6 @@
 import Create_Tables
 import sqlite3
-from db_functions import DB_FILE
+from search_functions import DB_FILE
 
 conn = sqlite3.connect(DB_FILE)
 cursor = conn.cursor()

@@ -2,12 +2,12 @@
 
 ## Run the application
 
-The repository's `public_transportation.db` already holds the sample data. To rebuild it from scratch, delete it and run `python .\Create_Tables.py` then `python .\Sample_Data.py`.
+The repository's `public_transportation.db` already holds the sample data. To rebuild it from scratch, delete it and run `python .\crud\Create_Tables.py` then `python .\Sample_Data.py`.
 
 From the project directory, run:
 
 ```powershell
-python .\login.py
+python .\gui\login.py
 ```
 
 Log in with `admin` / `password` to open the main menu.

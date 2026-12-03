@@ -1,7 +1,4 @@
--- Public Transportation Management Database: views, indexes and queries (SQLite)
--- Run against public_transportation.db, e.g. in DB Browser for SQLite or the VS Code SQLite extension.
--- SQLite has no stored procedures. The Python functions in Insert_Data.py, Update_Data.py and
--- Delete_Data.py play that role: each one wraps a single parameterized INSERT, UPDATE or DELETE.
+-- This file has the indexes, views and example queries for the database
 
 
 -- ============ Indexes ============

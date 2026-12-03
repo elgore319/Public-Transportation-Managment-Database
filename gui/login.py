@@ -1,3 +1,7 @@
+import os
+import sys
+project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[0:0] = [project_dir, os.path.join(project_dir, "crud")]
 import tkinter as tk
 import main_menu
 from tkinter import messagebox

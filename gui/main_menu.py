@@ -1,5 +1,5 @@
 import tkinter as tk
-import transit_gui
+import search_page
 import manage_page
 import reports_page
 
@@ -18,7 +18,7 @@ def main_menu_gui(parent=None):
     button = tk.Frame(root)
     button.pack(pady=10)
 
-    menu_button = tk.Button(button, text="Head to search", command=lambda: transit_gui.open_search(root))
+    menu_button = tk.Button(button, text="Head to search", command=lambda: search_page.open_search(root))
     menu_button.grid(row=0, column=0, padx=5, pady=5)
 
     menu_button2 = tk.Button(button, text="Head to manage database", command=lambda: manage_page.open_manage(root))

@@ -1,5 +1,8 @@
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import sqlite3
-from db_functions import DB_FILE
+from search_functions import DB_FILE
 
 
 conn = sqlite3.connect(DB_FILE)

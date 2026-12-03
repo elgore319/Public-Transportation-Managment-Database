@@ -7,6 +7,7 @@ import search_functions as db
 import Insert_Data as ins
 import Update_Data as upd
 import Delete_Data as dele
+import Read_Data as rd
 
 
 def open_manage(parent=None):
@@ -117,18 +118,7 @@ def open_manage(parent=None):
         nonlocal ticket_id
         try:
             first, last = ticket_name()
-            sql = """
-                SELECT k.Ticket_ID, t.Route_Number
-                FROM Tickets k
-                JOIN Passengers p ON p.Passenger_ID = k.Passenger_ID
-                JOIN Trips t ON t.Trip_ID = k.Trip_ID
-                WHERE p.First_Name = ? AND p.Last_Name = ?
-            """
-            params = (first, last)
-            if t_route.get():
-                sql += " AND t.Route_Number = ?"
-                params += (int(t_route.get()),)
-            rows = db.run_query(sql + " ORDER BY k.Ticket_ID DESC", params)
+            rows = rd.read_tickets(first, last, int(t_route.get()) if t_route.get() else None)
         except (sqlite3.Error, ValueError) as err:
             error("Could not read ticket", err)
             return
@@ -237,24 +227,9 @@ def open_manage(parent=None):
         if not r_route.get() or r_route.get() == NEW_ROUTE:
             messagebox.showinfo("Choose a route", "Choose a route to read.", parent=root)
             return
-        sql = """
-            SELECT sc.Schedule_ID, s.Stop_Name, sc.Stop_Order, sc.Schedule_Arrival_Time
-            FROM Schedules sc
-            JOIN Stops s ON s.Stop_Number = sc.Stop_Number
-            WHERE sc.Route_Number = ?
-        """
-        params = (int(r_route.get()),)
-        if r_stop.get():
-            sql += " AND sc.Stop_Number = ?"
-            params += (stops[r_stop.get()],)
-        if r_order.get().strip():
-            sql += " AND sc.Stop_Order = ?"
-            params += (r_order.get().strip(),)
-        if r_time.get().strip():
-            sql += " AND sc.Schedule_Arrival_Time = ?"
-            params += (r_time.get().strip(),)
         try:
-            rows = db.run_query(sql + " ORDER BY sc.Schedule_Arrival_Time, sc.Stop_Order", params)
+            rows = rd.read_schedules(int(r_route.get()), stops[r_stop.get()] if r_stop.get() else None,
+                                     r_order.get().strip() or None, r_time.get().strip() or None)
         except sqlite3.Error as err:
             error("Could not read route", err)
             return
@@ -354,8 +329,7 @@ def open_manage(parent=None):
     def stop_read():
         nonlocal stop_number
         try:
-            rows = db.run_query("SELECT Stop_Number, Stop_Name, Latitude, Longitude, Is_Active FROM Stops "
-                                "WHERE Stop_Name LIKE ? ORDER BY Stop_Name", ("%" + stop_name() + "%",))
+            rows = rd.read_stops(stop_name())
         except (sqlite3.Error, ValueError) as err:
             error("Could not read stop", err)
             return
@@ -464,27 +438,14 @@ def open_manage(parent=None):
     
     def trip_read():
         nonlocal trip_id
-        sql = """
-            SELECT Trip_ID, Route_Number, Vehicle_ID, Driver_ID, Start_Time, End_Time, Actual_Start_Time, Actual_End_Time
-            FROM Trips WHERE 1 = 1
-        """
-        params = ()
         try:
-            if tr_route.get():
-                sql += " AND Route_Number = ?"
-                params += (picked_id(tr_route, "route"),)
-            if tr_vehicle.get():
-                sql += " AND Vehicle_ID = ?"
-                params += (picked_id(tr_vehicle, "vehicle"),)
-            if tr_driver.get():
-                sql += " AND Driver_ID = ?"
-                params += (picked_id(tr_driver, "driver"),)
-            if tr_start.get().strip():
-                sql += " AND Start_Time = ?"
-                params += (tr_start.get().strip(),)
-            if not params:
+            route = picked_id(tr_route, "route") if tr_route.get() else None
+            vehicle = picked_id(tr_vehicle, "vehicle") if tr_vehicle.get() else None
+            driver = picked_id(tr_driver, "driver") if tr_driver.get() else None
+            start = tr_start.get().strip() or None
+            if route is None and vehicle is None and driver is None and start is None:
                 raise ValueError("Choose a route, vehicle or driver, or enter a start time to read")
-            rows = db.run_query(sql + " ORDER BY Start_Time, Trip_ID", params)
+            rows = rd.read_trips(route, vehicle, driver, start)
         except (sqlite3.Error, ValueError) as err:
             error("Could not read trip", err)
             return
@@ -569,7 +530,7 @@ def open_manage(parent=None):
             typed = v_id.get().strip()
             if not typed:
                 raise ValueError("Please enter a vehicle number")
-            rows = db.run_query("SELECT Vehicle_ID, Capacity FROM Vehicles WHERE Vehicle_ID = ?", (int(typed),))
+            rows = rd.read_vehicles(int(typed))
         except (sqlite3.Error, ValueError) as err:
             error("Could not read vehicle", err)
             return
@@ -646,8 +607,7 @@ def open_manage(parent=None):
         nonlocal driver_id
         try:
             first, last = driver_name()
-            rows = db.run_query("SELECT Driver_ID, Shift_Start_Time, Shift_End_Time FROM Drivers "
-                                "WHERE First_Name = ? AND Last_Name = ? ORDER BY Driver_ID", (first, last))
+            rows = rd.read_drivers(first, last)
         except (sqlite3.Error, ValueError) as err:
             error("Could not read driver", err)
             return
@@ -722,12 +682,7 @@ def open_manage(parent=None):
     def gps_read():
         nonlocal gps_id
         try:
-            sql = "SELECT GPS_Record_ID, TimeStamp, Latitude, Longitude FROM GPS_Records WHERE Vehicle_ID = ?"
-            params = (picked_id(g_vehicle, "vehicle"),)
-            if g_time.get().strip():
-                sql += " AND TimeStamp = ?"
-                params += (g_time.get().strip(),)
-            rows = db.run_query(sql + " ORDER BY TimeStamp DESC", params)
+            rows = rd.read_gps_records(picked_id(g_vehicle, "vehicle"), g_time.get().strip() or None)
         except (sqlite3.Error, ValueError) as err:
             error("Could not read GPS record", err)
             return
